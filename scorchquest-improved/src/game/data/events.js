@@ -2,6 +2,23 @@
 // Events open two days a week: Thursday + Friday (getDay 4 and 5).
 // The strategic tower event (أبراج الميراج) has 100 levels: the first 10 open
 // on the first Thu–Fri, the next 10 on the following Thu–Fri, and so on.
+//
+// TEST OVERRIDE: force event window open on specific calendar dates so you can
+// play/test outside Thu–Fri. After those dates, schedule is normal again.
+// Remove TEST_OPEN_DATES entries (or empty the array) when done testing.
+
+/** YYYY-MM-DD local dates that force windowed events open (for testing). */
+const TEST_OPEN_DATES = [
+  '2026-12-15', // today — test tower now; auto-expires after this day
+]
+
+function ymd(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+export function isTestEventDay(now = new Date()) {
+  return TEST_OPEN_DATES.includes(ymd(now))
+}
 
 // Anchor: a Thursday. Week 0 = the first Thu–Fri the event is live.
 const ANCHOR = new Date(2026, 11, 10, 0, 0, 0) // 2026-12-10 is a Thursday
@@ -16,6 +33,8 @@ export function weekIndex(now = new Date()) {
 }
 
 export function isEventDay(now = new Date()) {
+  // Temporary test days (e.g. today) → open; otherwise Thu/Fri only
+  if (isTestEventDay(now)) return true
   const d = now.getDay()
   return d === 4 || d === 5 // Thursday or Friday
 }
@@ -32,7 +51,7 @@ export function msUntilNextOpen(now = new Date()) {
   d.setHours(0, 0, 0, 0)
   let add = 0
   const day = d.getDay()
-  if (day === 4 || day === 5) return 0 // open right now
+  if (isEventDay(now)) return 0 // open right now (incl. test days)
   add = (4 - day + 7) % 7 || 7
   d.setTime(d.getTime() + add * DAY_MS)
   return Math.max(0, d.getTime() - now.getTime())
@@ -42,6 +61,11 @@ export function msUntilClose(now = new Date()) {
   if (!isEventDay(now)) return 0
   const d = new Date(now)
   d.setHours(0, 0, 0, 0)
+  // Test day: close at local midnight tonight
+  if (isTestEventDay(now)) {
+    d.setTime(d.getTime() + DAY_MS)
+    return Math.max(0, d.getTime() - now.getTime())
+  }
   if (d.getDay() === 4) d.setTime(d.getTime() + 2 * DAY_MS) // Thu → Sat 00:00
   else d.setTime(d.getTime() + DAY_MS) // Fri → Sat 00:00
   return d.getTime() - now.getTime()
@@ -64,7 +88,7 @@ export const EVENTS = [
     name: 'أبراج الميراج',
     type: 'استراتيجي',
     color: '#8FF0D8',
-    windowed: true, // Thu–Fri only
+    windowed: true, // Thu–Fri only (plus TEST_OPEN_DATES)
     scene: 'tower',
     desc: 'ابنِ الأبراج ورقّها لصدّ أمواج العقارب والعقبان. 100 مستوى — تُفتح 10 مستويات كل خميس وجمعة. جوائز ضخمة ومتصدرين.',
     rewards: '🪙 عملات · 🎟️ نقاط أحداث · 📦 صناديق كل 5 مستويات',
@@ -110,5 +134,6 @@ export function eventState(ev, now = new Date()) {
     open,
     closesIn: open && ev.windowed ? msUntilClose(now) : 0,
     opensIn: open ? 0 : msUntilNextOpen(now),
+    testDay: isTestEventDay(now),
   }
 }

@@ -114,6 +114,11 @@ function EventsTab({ now, s, unlocked, myLevel, onPlayRace, onPlayTower }) {
             <div className="mt-1 text-[10.5px] text-[#8FF0D8]/80">{ev.rewards}</div>
             {ev.id === 'towers' && (
               <div className="mt-2">
+                {st.testDay && (
+                  <div className="mb-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[10px] text-amber-200">
+                    🧪 يوم اختبار — الـ Tower مفتوح النهاردة فقط، وبعدين يرجع خميس وجمعة
+                  </div>
+                )}
                 <div className="flex justify-between text-[10px] text-secondary/50">
                   <span>المستويات المفتوحة: {unlocked}/100</span>
                   <span>أنت وصلت للمستوى {s.towerLevel}</span>

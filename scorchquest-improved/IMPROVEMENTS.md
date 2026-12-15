@@ -59,3 +59,10 @@
 - `addEP` (مش addEp) في economy
 - Phaser 3.90 + React 18 + Vite 5
 - PWA offline كما هو
+
+## Tower test day (2026-12-15)
+- `src/game/data/events.js`: `TEST_OPEN_DATES = ['2026-12-15']` forces windowed events open today only.
+- After that date, schedule is Thu+Fri again automatically.
+- To add more test days: append 'YYYY-MM-DD' to TEST_OPEN_DATES.
+- To disable: set `TEST_OPEN_DATES = []`.
+
